@@ -3,9 +3,9 @@
 A GitHub Action that runs [ansible-lint](https://github.com/ansible/ansible-lint)
 to check Ansible playbooks, roles and collections.
 
-It runs the [`ghcr.io/its-me/ansible:lint`](https://github.com/its-me?tab=packages)
-container image, which has ansible-lint as its entrypoint, so there's no
-Python setup or package install on the runner. Findings show up as inline
+It's a Docker container action based on the
+[`ghcr.io/its-me/ansible:lint`](https://github.com/its-me?tab=packages)
+image, so there's no Python setup or package install on the runner. Findings show up as inline
 annotations on the files in the job summary and pull requests.
 
 ## Usage
@@ -47,17 +47,17 @@ jobs:
 
 ## Inputs
 
-| Name    | Description                                                                                                    | Default                       |
-| ------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| `args`  | Whitespace-separated arguments passed to ansible-lint: options and files or directories to lint. Lints the whole repository if empty. | _(unset)_                     |
-| `image` | Container image with ansible-lint as its entrypoint.                                                           | `ghcr.io/its-me/ansible:lint` |
+| Name   | Description                                                                                                    | Default   |
+| ------ | -------------------------------------------------------------------------------------------------------------- | --------- |
+| `args` | Whitespace-separated arguments passed to ansible-lint, options and files or directories to lint. Lints the whole repository if empty. | _(unset)_ |
 
 ansible-lint always runs from the repository root, so its configuration
 (`.ansible-lint`) is picked up from there, and annotation paths match the
 repository layout. To lint a subdirectory, pass it in `args` instead of
-changing the working directory.
+changing the working directory. `args` is split on whitespace without shell
+quoting or glob expansion.
 
-The action uses Docker, so it needs a Linux runner.
+Docker container actions run as root and need a Linux runner.
 
 ## License
 

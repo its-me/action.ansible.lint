@@ -1,37 +1,19 @@
-name: "ansible-lint - linter for Ansible content"
-description: "Runs ansible-lint to check Ansible playbooks, roles and collections"
-author: "Sergey Kanafyev"
+name: Ansible lint
+description: Lint Ansible playbooks, roles and collections with ansible-lint
+author: Sergey Kanafyev
+
 branding:
-  icon: "check-circle"
-  color: "gray-dark"
+  icon: check-circle
+  color: blue
 
 inputs:
   args:
-    description: "Whitespace-separated arguments passed to ansible-lint: options and files or directories to lint. Lints the whole repository if empty."
+    description: Whitespace-separated arguments passed to ansible-lint, options and files or directories to lint. Lints the whole repository if empty.
     required: false
-    default: ""
-  image:
-    description: "Container image with ansible-lint as its entrypoint."
-    required: false
-    default: "ghcr.io/its-me/ansible:lint"
+    default: ''
 
 runs:
-  using: "composite"
-  steps:
-    - shell: sh
-      env:
-        INPUT_ARGS: ${{ inputs.args }}
-        INPUT_IMAGE: ${{ inputs.image }}
-      run: |
-        # ansible-lint runs from the workspace root, mounted at the same path
-        # as on the runner, so file paths in GitHub annotations match the
-        # repository layout. Running as the runner user keeps files that
-        # ansible-lint creates in the workspace (such as .ansible/) writable
-        # for later steps.
-        # shellcheck disable=SC2086
-        docker run --rm \
-          --user "$(id -u):$(id -g)" -e HOME=/tmp \
-          -e GITHUB_ACTIONS -e GITHUB_WORKFLOW \
-          -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" \
-          -w "$GITHUB_WORKSPACE" \
-          "$INPUT_IMAGE" $INPUT_ARGS
+  using: docker
+  image: Dockerfile
+  env:
+    ARGS: ${{ inputs.args }}
